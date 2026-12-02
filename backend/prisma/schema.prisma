@@ -47,7 +47,7 @@ model User {
   transaction_drafts         TransactionDraft[]
   custom_notifications       CustomNotification[]
 
-  @@map("")
+  @@map("users")
 }
 
 model CustomNotification {
