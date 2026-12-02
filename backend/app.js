@@ -17,8 +17,9 @@ app.use(express.json());
 // Register API Routes
 app.use('/api', routes);
 
+
 // Serve static frontend client in production
-const frontendDistPath = path.join(__dirname, '../frontend/dist');
+const frontendDistPath = path.join(__dirname, 'frontend/dist');
 app.use(express.static(frontendDistPath));
 app.get('*', (req, res) => {
   if (!req.path.startsWith('/api') && !req.path.startsWith('/assets')) {
