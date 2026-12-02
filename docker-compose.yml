@@ -24,7 +24,6 @@ services:
     environment:
       DATABASE_URL: postgresql://kendana:${DB_PASSWORD}@db:5432/kendana
       NODE_ENV: production
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set to create the bootstrap admin}
     volumes:
       - uploads:/app/backend/uploads
     ports:
