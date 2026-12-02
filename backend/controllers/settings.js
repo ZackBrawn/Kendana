@@ -9,7 +9,7 @@ const configuredImportAdminEmail = () => (process.env.KENDANA_DATA_IMPORT_ADMIN_
 const isBendaharakuImportAdmin = (user) =>
   isBendaharakuImportEnabled() &&
   configuredImportAdminEmail() !== '' &&
-  user.email.toLowerCase() === configuredImportAdminEmail();
+  user.email?.toLowerCase() === configuredImportAdminEmail();
 
 // Update profile info
 exports.updateProfile = async (req, res) => {
@@ -20,7 +20,7 @@ exports.updateProfile = async (req, res) => {
 
     const updatedData = {};
     if (name !== undefined) updatedData.name = name;
-    if (email !== undefined) updatedData.email = email;
+    if (email !== undefined) updatedData.email = email || null;
     if (whatsapp !== undefined) updatedData.whatsapp = whatsapp;
     if (telegram !== undefined) updatedData.telegram = telegram;
     if (avatar !== undefined) updatedData.avatar = avatar;

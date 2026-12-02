@@ -54,6 +54,21 @@ describe('Auth routes', () => {
     expect(res.body.user).toMatchObject({ id: mockUser.id, email: mockUser.email, name: mockUser.name });
   });
 
+  test('POST /api/auth/login - username success', async () => {
+    const plainPassword = 'secret123';
+    const hashed = bcrypt.hashSync(plainPassword, 10);
+    const mockUser = { id: 3, name: 'Admin', username: 'Admin', email: null, password: hashed };
+    prisma.user.findUnique.mockResolvedValue(mockUser);
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ identifier: 'Admin', password: plainPassword })
+      .expect(200);
+
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({ where: { username: 'Admin' } });
+    expect(res.body.user).toMatchObject({ id: 3, name: 'Admin', username: 'Admin', email: null });
+  });
+
   test('POST /api/auth/login - wrong password', async () => {
     const hashed = bcrypt.hashSync('otherpassword', 10);
     const mockUser = { id: 2, name: 'Fail', email: 'fail@example.com', password: hashed };

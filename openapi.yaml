@@ -70,13 +70,13 @@ paths:
             schema:
               type: object
               required:
-                - email
+                - identifier
                 - password
               properties:
-                email:
+                identifier:
                   type: string
-                  format: email
-                  example: user@example.com
+                  description: Email atau username pengguna.
+                  example: Admin
                 password:
                   type: string
                   format: password

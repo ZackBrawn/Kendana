@@ -5,6 +5,7 @@ const path = require('path');
 const { prisma } = require('./config/db');
 const routes = require('./routes');
 const { startCustomNotificationScheduler } = require('./services/customNotificationScheduler');
+const { bootstrapAdmin } = require('./services/bootstrapAdmin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,7 +28,18 @@ app.get('*', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Kendana Backend API running on http://localhost:${PORT}`);
-  startCustomNotificationScheduler();
-});
+async function startServer() {
+  try {
+    await bootstrapAdmin();
+    app.listen(PORT, () => {
+      console.log(`Kendana Backend API running on http://localhost:${PORT}`);
+      startCustomNotificationScheduler();
+    });
+  } catch (error) {
+    console.error('Failed to initialize Kendana:', error);
+    await prisma.$disconnect();
+    process.exitCode = 1;
+  }
+}
+
+startServer();

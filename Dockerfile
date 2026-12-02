@@ -12,6 +12,7 @@ WORKDIR /app
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci
 COPY backend/ ./
+RUN DATABASE_URL=postgresql://generate:generate@localhost:5432/generate npx prisma generate
 COPY --from=frontend-build /build/dist ./frontend/dist
 EXPOSE 3000
 CMD ["sh", "-c", "npx prisma migrate deploy && node app.js"]

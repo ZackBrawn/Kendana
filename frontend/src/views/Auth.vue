@@ -11,6 +11,7 @@ const route = useRoute();
 const isLogin = ref(true);
 const name = ref('');
 const email = ref('');
+const loginIdentifier = ref('');
 const password = ref('');
 const errorMsg = ref('');
 const loading = ref(false);
@@ -28,7 +29,7 @@ const handleSubmit = async () => {
   try {
     let res;
     if (isLogin.value) {
-      res = await api.login({ email: email.value, password: password.value });
+      res = await api.login({ identifier: loginIdentifier.value, password: password.value });
     } else {
       res = await api.register({ name: name.value, email: email.value, password: password.value });
     }
@@ -66,9 +67,13 @@ const handleSubmit = async () => {
         </div>
 
         <div>
-          <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Email</label>
-          <SketchInput v-model="email" type="email" placeholder="nama@email.com" required
-            class="w-full text-xs px-3 py-2.5" />
+          <label class="text-xs font-bold text-slate-500 uppercase block mb-1">
+            {{ isLogin ? 'Email atau Username' : 'Email' }}
+          </label>
+          <SketchInput v-if="isLogin" v-model="loginIdentifier" type="text" placeholder="Email atau username" required
+            autocomplete="username" class="w-full text-xs px-3 py-2.5" />
+          <SketchInput v-else v-model="email" type="email" placeholder="nama@email.com" required
+            autocomplete="email" class="w-full text-xs px-3 py-2.5" />
         </div>
 
         <div>

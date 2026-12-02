@@ -5,7 +5,7 @@ const { JWT_SECRET } = require('../middlewares/auth');
 
 // Pastikan tipe transaksi ada — tidak bergantung pada prisma seed/migrasi manual.
 // Ini ikut ter-build di image Docker, jadi server fresh langsung bisa buat kategori.
-async function ensureTransactionTypes() {
+async function ensureTransactionTypes(client = prisma) {
   const types = [
     { id: 1, name: 'Income' },
     { id: 2, name: 'Expense' },
@@ -14,7 +14,7 @@ async function ensureTransactionTypes() {
     { id: 5, name: 'Receivable' }
   ];
   for (const type of types) {
-    await prisma.transactionType.upsert({
+    await client.transactionType.upsert({
       where: { id: type.id },
       update: { name: type.name },
       create: type
@@ -25,10 +25,10 @@ async function ensureTransactionTypes() {
 /**
  * Seeds default wallets, categories, and notification for a newly registered user.
  */
-async function seedDefaultUserData(userId) {
-  await ensureTransactionTypes();
+async function seedDefaultUserData(userId, client = prisma) {
+  await ensureTransactionTypes(client);
   // 1. System Wallets
-  await prisma.wallet.createMany({
+  await client.wallet.createMany({
     data: [
       { user_id: userId, name: 'System Hutang', balance: 0, group_type: 'System', icon: 'PhArrowDownLeft', keyword: 'sistem hutang' },
       { user_id: userId, name: 'System Piutang', balance: 0, group_type: 'System', icon: 'PhArrowUpRight', keyword: 'sistem piutang' },
@@ -38,7 +38,7 @@ async function seedDefaultUserData(userId) {
   });
 
   // 2. User Wallets — Cash & Dana
-  await prisma.wallet.createMany({
+  await client.wallet.createMany({
     data: [
       { user_id: userId, name: 'Cash', balance: 0, group_type: 'Liquid', icon: 'PhCoins', keyword: 'cash, tunai' },
       { user_id: userId, name: 'Dana', balance: 0, group_type: 'Liquid', icon: 'Phdana', keyword: 'dana' }
@@ -46,28 +46,28 @@ async function seedDefaultUserData(userId) {
   });
 
   // 3. Expense Categories (15)
-  await prisma.category.createMany({
+  await client.category.createMany({
     data: [
-      { user_id: userId, type_id: 2, category_name: 'Makanan & Minuman', icon: 'PhForkKnife' },
+      { user_id: userId, type_id: 2, category_name: 'Makanan', icon: 'PhForkKnife' },
+      { user_id: userId, type_id: 2, category_name: 'Minuman', icon: 'PhCoffee' },
       { user_id: userId, type_id: 2, category_name: 'Transportasi', icon: 'PhCar' },
       { user_id: userId, type_id: 2, category_name: 'Belanja Bulanan', icon: 'PhShoppingCart' },
       { user_id: userId, type_id: 2, category_name: 'Tagihan & Utilitas', icon: 'PhReceipt' },
       { user_id: userId, type_id: 2, category_name: 'Kesehatan', icon: 'PhFirstAid' },
       { user_id: userId, type_id: 2, category_name: 'Pendidikan', icon: 'PhGraduationCap' },
       { user_id: userId, type_id: 2, category_name: 'Hiburan & Rekreasi', icon: 'PhFilmStrip' },
-      { user_id: userId, type_id: 2, category_name: 'Investasi', icon: 'PhTrendUp' },
       { user_id: userId, type_id: 2, category_name: 'Pulsa & Internet', icon: 'PhWifiHigh' },
       { user_id: userId, type_id: 2, category_name: 'Pakaian & Gaya Hidup', icon: 'PhTShirt' },
-      { user_id: userId, type_id: 2, category_name: 'Sosial & Donasi', icon: 'PhHeart' },
-      { user_id: userId, type_id: 2, category_name: 'Otomotif & Servis', icon: 'PhWrench' },
-      { user_id: userId, type_id: 2, category_name: 'Olahraga & Hobi', icon: 'PhBicycle' },
-      { user_id: userId, type_id: 2, category_name: 'Hadiah & Kado', icon: 'PhGift' },
-      { user_id: userId, type_id: 2, category_name: 'Biaya Lain-lain', icon: 'PhDotsThreeCircle' }
+      { user_id: userId, type_id: 2, category_name: 'Otomotif & Service', icon: 'PhWrench' },
+      { user_id: userId, type_id: 2, category_name: 'Hobi & Olahraga', icon: 'PhBicycle' },
+      { user_id: userId, type_id: 2, category_name: 'Tempat Tinggal', icon: 'PhHouse' },
+      { user_id: userId, type_id: 2, category_name: 'Rokok', icon: 'PhDotsThreeCircle' },
+      { user_id: userId, type_id: 2, category_name: 'Snack', icon: 'PhCookie' }
     ]
   });
 
   // 4. Income Categories (2) — Gaji Utama & Pemasukan Lainnya
-  await prisma.category.createMany({
+  await client.category.createMany({
     data: [
       { user_id: userId, type_id: 1, category_name: 'Gaji Utama', icon: 'PhCoins' },
       { user_id: userId, type_id: 1, category_name: 'Pemasukan Lainnya', icon: 'PhArrowDownLeft' }
@@ -75,7 +75,7 @@ async function seedDefaultUserData(userId) {
   });
 
   // 5. Debt & Receivable System Categories
-  await prisma.category.createMany({
+  await client.category.createMany({
     data: [
       { user_id: userId, type_id: 4, category_name: 'Terima Hutang', icon: 'PhArrowDownLeft', system_key: 'LOAN' },
       { user_id: userId, type_id: 4, category_name: 'Bayar Hutang', icon: 'PhArrowUpRight', system_key: 'DEBT_PAYMENT' },
@@ -87,7 +87,7 @@ async function seedDefaultUserData(userId) {
   // 6. Default daily notification — 9 PM reminder
   const today = new Date();
   today.setHours(21, 0, 0, 0);
-  await prisma.customNotification.create({
+  await client.customNotification.create({
     data: {
       user_id: userId,
       title: 'Pengingat Pencatatan',
@@ -98,6 +98,7 @@ async function seedDefaultUserData(userId) {
     }
   });
 }
+exports.seedDefaultUserData = seedDefaultUserData;
 
 exports.register = async (req, res) => {
   const { name, email, password } = req.body;
@@ -132,19 +133,26 @@ exports.register = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { identifier, email, password } = req.body;
+  const loginIdentifier = (identifier || email || '').trim();
+  if (!loginIdentifier || !password) {
+    return res.status(400).json({ error: 'Username/email dan password wajib diisi' });
+  }
+
   try {
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: loginIdentifier.includes('@')
+        ? { email: loginIdentifier }
+        : { username: loginIdentifier }
     });
-    if (!user) return res.status(400).json({ error: 'Email atau password salah' });
+    if (!user) return res.status(400).json({ error: 'Username/email atau password salah' });
 
     const valid = await bcrypt.compare(password, user.password);
-    if (!valid) return res.status(400).json({ error: 'Email atau password salah' });
+    if (!valid) return res.status(400).json({ error: 'Username/email atau password salah' });
 
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, username: user.username, email: user.email },
       token
     });
   } catch (err) {
@@ -159,6 +167,7 @@ exports.getMe = async (req, res) => {
       select: {
         id: true,
         name: true,
+        username: true,
         email: true,
         whatsapp: true,
         telegram: true,
