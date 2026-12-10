@@ -8,7 +8,7 @@ const keys = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
-  ['00', '0', 'backspace']
+  ['000', '0', 'backspace']
 ];
 
 const handlePress = (val) => {
@@ -21,7 +21,7 @@ const handlePress = (val) => {
 </script>
 
 <template>
-  <SketchBox class="grid grid-cols-3 gap-1.5 p-2 bg-slate-100/80">
+  <SketchBox class="m-1 grid grid-cols-3 gap-1.5 p-2 bg-slate-100/80">
     <template v-for="(row, rIdx) in keys" :key="rIdx">
       <SketchButton v-for="k in row" :key="k" type="button" @click="handlePress(k)" :class="[
         'py-3 font-extrabold text-base transition-all active:scale-95 flex items-center justify-center',

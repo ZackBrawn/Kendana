@@ -5,10 +5,12 @@ import { api, setAuthToken } from '../api';
 import SketchCard from '../components/SketchCard.vue';
 import SketchButton from '../components/SketchButton.vue';
 import SketchInput from '../components/SketchInput.vue';
+import { PhEye, PhEyeSlash } from '../utils/icons';
 
 const router = useRouter();
 const route = useRoute();
 const isLogin = ref(true);
+const showPassword = ref(false);
 const name = ref('');
 const email = ref('');
 const loginIdentifier = ref('');
@@ -78,8 +80,16 @@ const handleSubmit = async () => {
 
         <div>
           <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Password</label>
-          <SketchInput v-model="password" type="password" placeholder="••••••••" required
-            class="w-full text-xs px-3 py-2.5" />
+          <div class="relative">
+            <SketchInput v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="••••••••" required
+              class="w-full text-xs px-3 py-2.5 pr-10" />
+            <button type="button" @click="showPassword = !showPassword"
+              :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+              :aria-pressed="showPassword"
+              class="password-toggle absolute inset-y-0 right-2 my-auto flex h-7 w-7 items-center justify-center text-slate-500">
+              <component :is="showPassword ? PhEyeSlash : PhEye" :size="18" />
+            </button>
+          </div>
         </div>
 
         <SketchButton type="submit" :disabled="loading"
@@ -113,4 +123,13 @@ const handleSubmit = async () => {
     </SketchCard>
   </div>
 </template>
+
+<style scoped>
+.password-toggle,
+.password-toggle:hover,
+.password-toggle:active {
+  transform: none;
+  transition: none;
+}
+</style>
 

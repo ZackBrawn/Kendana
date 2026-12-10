@@ -7,6 +7,9 @@
     "dev:backend": "node backend/app.js",
     "dev:frontend": "cd frontend && npm run dev",
     "dev": "concurrently \"npm run express\" \"npm run dev:frontend\"",
+    "predev": "npm run db:dev",
+    "db:dev": "cd backend && node node_modules/prisma/build/index.js dev --name kendana --detach",
+    "db:stop": "cd backend && node node_modules/prisma/build/index.js dev stop kendana",
     "build": "cd frontend && npm run build",
     "start": "node backend/app.js",
     "express": "nodemon backend/app.js"

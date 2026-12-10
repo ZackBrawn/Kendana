@@ -1,6 +1,7 @@
 const express = require('express');
 const compression = require('compression');
 const cors = require('cors');
+const fs = require('fs');
 const path = require('path');
 const { prisma } = require('./config/db');
 const routes = require('./routes');
@@ -18,16 +19,26 @@ app.use(express.json());
 app.use('/api', routes);
 
 
-// Serve static frontend client in production
-const frontendDistPath = path.join(__dirname, 'frontend/dist');
-app.use(express.static(frontendDistPath));
-app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api') && !req.path.startsWith('/assets')) {
-    res.sendFile(path.join(frontendDistPath, 'index.html'));
-  } else {
-    res.status(404).json({ error: 'Asset not found' });
-  }
-});
+// Serve static frontend client in production.
+// In the Docker image the app lives at /app with dist at /app/frontend/dist,
+// while in the repo backend/app.js sits next to ../frontend/dist.
+const frontendDistPath = [
+  path.join(__dirname, 'frontend', 'dist'),
+  path.join(__dirname, '..', 'frontend', 'dist')
+].find((candidate) => fs.existsSync(path.join(candidate, 'index.html')));
+const frontendIndexPath = frontendDistPath && path.join(frontendDistPath, 'index.html');
+
+// Only serve the built SPA when it actually exists. In development the Vite
+// dev server handles the frontend, so avoid sending missing files (ENOENT).
+if (frontendDistPath) {
+  app.use(express.static(frontendDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/assets')) {
+      return next();
+    }
+    res.sendFile(frontendIndexPath);
+  });
+}
 
 async function startServer() {
   try {
