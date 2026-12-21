@@ -83,7 +83,8 @@ defineExpose({
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[110] bg-slate-900/60 flex items-center justify-center p-4 animate-in fade-in duration-150">
+      class="fixed inset-0 z-[110] bg-slate-900/60 flex items-center justify-center p-4 animate-in fade-in duration-150"
+      @click.self="close">
       <SketchBox class="w-full max-w-sm bg-white p-6 space-y-4">
         <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider text-center">Filter</h3>
 

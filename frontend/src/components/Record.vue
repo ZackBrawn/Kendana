@@ -602,7 +602,7 @@ onMounted(loadOptions);
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-center">
+  <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-center" @click.self="$emit('close')">
     <div
       class="w-full max-w-md bg-white border-x border-slate-200 flex flex-col justify-between h-[100dvh] shadow-2xl relative z-10 overflow-hidden">
 

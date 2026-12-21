@@ -105,6 +105,108 @@ export const formatThousandNumber = (val) => {
 };
 
 /**
+ * Groups expense transactions of the given categories by calendar month,
+ * sorted newest month first. Dates are read as calendar dates (no TZ shift).
+ * @param {Array} transactions
+ * @param {Array} categoryIds
+ * @returns {Array<{key:string, year:number, month:number, total:number, days:Array<number>, count:number}>}
+ */
+export const getMonthlyShoppingSummary = (transactions = [], categoryIds = []) => {
+  const ids = new Set((categoryIds || []).map(Number));
+  const byMonth = new Map();
+  (transactions || []).forEach(t => {
+    if (!t || !(t.type_id == 2 || t.type_name === 'Expense')) return;
+    if (!ids.has(Number(t.category_id))) return;
+    const parts = String(t.date || '').split('T')[0].split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return;
+    const [year, month, day] = parts;
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    if (!byMonth.has(key)) byMonth.set(key, { key, year, month: month - 1, total: 0, daySet: new Set(), count: 0 });
+    const row = byMonth.get(key);
+    row.total += parseFloat(t.amount || 0);
+    row.daySet.add(day);
+    row.count += 1;
+  });
+  return [...byMonth.values()]
+    .map(({ daySet, ...row }) => ({ ...row, days: [...daySet].sort((a, b) => a - b) }))
+    .sort((a, b) => b.key.localeCompare(a.key));
+};
+
+/**
+ * Income periods within one calendar month, starting on day 1 and then every
+ * `periodDays` days (e.g. 1-10, 11-20, 21-31 for 10 days). A short tail at the
+ * end of the month is merged into the last period instead of forming its own.
+ * @param {number} year
+ * @param {number} month 0-based
+ * @param {number} periodDays length of one income period in days
+ * @returns {Array<{key:string, startDay:number, endDay:number, startDate:string, endDate:string}>}
+ */
+export const getIncomePeriods = (year, month, periodDays = 10) => {
+  const period = Math.min(31, Math.max(1, parseInt(periodDays) || 10));
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const pad = (n) => String(n).padStart(2, '0');
+  const periods = [];
+  let start = 1;
+  while (start <= daysInMonth) {
+    let end = Math.min(start + period - 1, daysInMonth);
+    if (end < daysInMonth && daysInMonth - end < period) end = daysInMonth;
+    periods.push({
+      key: `${year}-${pad(month + 1)}-${pad(start)}`,
+      startDay: start,
+      endDay: end,
+      startDate: `${year}-${pad(month + 1)}-${pad(start)}`,
+      endDate: `${year}-${pad(month + 1)}-${pad(end)}`
+    });
+    start = end + 1;
+  }
+  return periods;
+};
+
+/**
+ * Sums expense transactions of the given categories whose calendar date falls
+ * between startDate and endDate inclusive (YYYY-MM-DD, compared as strings).
+ * @returns {{total:number, days:Array<number>, count:number}}
+ */
+export const sumShoppingInPeriod = (transactions = [], categoryIds = [], startDate, endDate) => {
+  const ids = new Set((categoryIds || []).map(Number));
+  let total = 0, count = 0;
+  const daySet = new Set();
+  (transactions || []).forEach(t => {
+    if (!t || !(t.type_id == 2 || t.type_name === 'Expense')) return;
+    if (!ids.has(Number(t.category_id))) return;
+    const day = String(t.date || '').split('T')[0];
+    if (day < startDate || day > endDate) return;
+    total += parseFloat(t.amount || 0);
+    daySet.add(Number(day.slice(8, 10)));
+    count += 1;
+  });
+  return { total: Math.round(total), days: [...daySet].sort((a, b) => a - b), count };
+};
+
+/**
+ * Daily allowance for one income period: each period starts fresh with the
+ * full periodic income, minus that period's shopping, divided by the period
+ * length in days (e.g. 400.000 − 150.000 = 250.000, /10 = Rp 25.000/day).
+ * The daily figure is floored to the nearest Rp 1.000. With remainderOverride
+ * the manually entered remainder is divided by the period length instead.
+ * @param {{incomeAmount:number, periodDays?:number, shoppingTotal?:number, remainderOverride?:number}} opts
+ * @returns {{periodIncome:number, remainder:number, daily:number, isOver:boolean}}
+ */
+export const calculateDailyRecommendation = ({ incomeAmount = 0, periodDays = 10, shoppingTotal = 0, remainderOverride }) => {
+  const period = Math.min(31, Math.max(1, parseInt(periodDays) || 10));
+  const periodIncome = Math.round(Number(incomeAmount || 0));
+  const remainder = remainderOverride != null
+    ? Math.round(Number(remainderOverride))
+    : Math.round(periodIncome - Number(shoppingTotal || 0));
+  return {
+    periodIncome,
+    remainder,
+    daily: remainder > 0 ? Math.floor(remainder / period / 1000) * 1000 : 0,
+    isOver: remainder < 0
+  };
+};
+
+/**
  * Parses raw user input string to valid number string or float
  * @param {string} val 
  * @param {number} maxDigits 

@@ -31,11 +31,22 @@ const frontendIndexPath = frontendDistPath && path.join(frontendDistPath, 'index
 // Only serve the built SPA when it actually exists. In development the Vite
 // dev server handles the frontend, so avoid sending missing files (ENOENT).
 if (frontendDistPath) {
-  app.use(express.static(frontendDistPath));
+  app.use(express.static(frontendDistPath, {
+    setHeaders(res, filePath) {
+      // SW script and HTML shell must always be revalidated so deploys take
+      // effect immediately; hashed assets are immutable per-file.
+      if (filePath.endsWith('sw.js') || filePath.endsWith('index.html') || filePath.endsWith('registerSW.js')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    }
+  }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/assets')) {
       return next();
     }
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(frontendIndexPath);
   });
 }

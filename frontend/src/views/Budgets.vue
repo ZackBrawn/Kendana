@@ -544,7 +544,7 @@ onMounted(async () => {
 
     <!-- DETAIL BUDGET MODAL -->
     <Teleport to="body">
-      <div v-if="showDetailModal" class="fixed inset-0 z-50 bg-transparent flex justify-center">
+      <div v-if="showDetailModal" class="fixed inset-0 z-50 bg-transparent flex justify-center" @click.self="showDetailModal = false">
       <div class="w-full max-w-md bg-slate-50 flex flex-col h-full overflow-hidden animate-in slide-in-from-bottom duration-250 ease-out">
         
         <header class="p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-20">

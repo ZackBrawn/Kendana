@@ -25,6 +25,11 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // Explicit with registerType autoUpdate: new SW activates immediately
+        // and drops outdated precaches (page reloads via controllerchange in main.js).
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         importScripts: ['/sw-push.js'],
         globIgnores: ['screenshot_*.png'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],

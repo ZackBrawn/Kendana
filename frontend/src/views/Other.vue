@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { PhTag, PhGear, PhInfo, PhPiggyBank, PhChatCircleDots, PhBell } from "../utils/icons";
+import { PhTag, PhGear, PhInfo, PhPiggyBank, PhChatCircleDots, PhBell, PhMoney } from "../utils/icons";
 import Categories from '../components/Categories.vue';
 import Settings from '../components/Settings.vue';
 import About from '../components/About.vue';
@@ -92,6 +92,17 @@ const closeModal = (hashName) => {
             <PhChatCircleDots :size="40" />
           </div>
           <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Chat AI</span>
+        </SketchCard>
+      </router-link>
+
+      <!-- Menu Item: Daily Recommendation -->
+      <router-link to="/other/rekomendasi-harian">
+        <SketchCard
+          class="bg-white p-4 hover:bg-slate-50 active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-center text-center cursor-pointer gap-2 aspect-square">
+          <div class="w-12 h-12 flex items-center justify-center text-accent shrink-0 shadow-3xs">
+            <PhMoney :size="40" />
+          </div>
+          <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Rekomendasi Harian</span>
         </SketchCard>
       </router-link>
 

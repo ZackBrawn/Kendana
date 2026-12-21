@@ -43,6 +43,7 @@ const handleConfirm = () => {
     <div
       v-if="show"
       class="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+      @click.self="handleCancel"
     >
       <SketchBox class="w-full max-w-xs bg-white p-5 space-y-4 text-center">
         <div class="p-4 rounded-full inline-flex">

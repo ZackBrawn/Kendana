@@ -4,7 +4,12 @@ frontend/dist
 backend/node_modules
 backend/uploads
 backend/.env
+.env
+frontend/.env*
 .git
+vault
+file.excalidraw
+.github
 *.md
 bendaharaku-export-*.json
 *.dbdiagram

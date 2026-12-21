@@ -42,15 +42,16 @@ build/
 .DS_Store
 Thumbs.db
 
-# local obsidian vault
-obsidian-vault/
+# local vault
+vault
+file.excalidraw
 
 # project documents
-DESIGN.md
-PRODUCT.md
-todo.md
 AGENTS.md
-.github/
 dbdiagram.dbml
 dbdiagram.dbdiagram
+
+# uploads & test coverage
+backend/uploads/
+coverage/
 
