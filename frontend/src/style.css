@@ -4,3 +4,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Slightly larger arbitrary-px text utilities (root font-size does not affect these). */
+.text-\[8px\] { font-size: 9px; }
+.text-\[9px\] { font-size: 10px; }
+.text-\[10px\] { font-size: 11px; }
+.text-\[11px\] { font-size: 12px; }
+.text-\[12px\] { font-size: 13px; }
+.text-\[13px\] { font-size: 14px; }
+.text-\[14px\] { font-size: 15px; }
+
