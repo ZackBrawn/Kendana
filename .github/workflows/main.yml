@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   docker:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,3 +35,30 @@ jobs:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
           tags: ghcr.io/zackbrawn/kendana:latest
+
+  deploy:
+    needs: docker
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, kendana-prod]
+    concurrency:
+      group: kendana-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Pull and recreate app on server
+        shell: bash
+        run: |
+          cd "$HOME/D/kendana"
+          docker compose pull app
+          docker compose up -d app
+          docker restart cloudflared
+          PORT=$(docker compose port app 3000 | sed 's/.*://')
+          for i in $(seq 1 30); do
+            if curl -sf "http://localhost:${PORT}/" >/dev/null; then
+              echo "App healthy (port ${PORT}) after ${i} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "App did not become healthy in time"
+          docker compose logs --tail 50 app
+          exit 1
