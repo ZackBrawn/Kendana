@@ -39,7 +39,9 @@ export async function request(endpoint, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data?.error || `Terjadi kesalahan pada server (${response.status})`);
+    const error = new Error(data?.error || `Terjadi kesalahan pada server (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
@@ -183,7 +185,10 @@ const getMeCached = async () => {
     await setCache('me', data);
     return data;
   } catch (error) {
-    if (!isNetworkError(error)) throw error;
+    // 401/403 = server rejected the token (session truly over): propagate to the caller.
+    if (error?.status === 401 || error?.status === 403) throw error;
+    // Server unreachable/down (network error / 5xx): use the local cache, do not end the session.
+    if (!isNetworkError(error) && !(error?.status >= 500)) throw error;
     return (await getCache('me')) || { user: null, offline: true };
   }
 };

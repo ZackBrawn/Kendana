@@ -32,9 +32,13 @@ const checkUser = async () => {
     try {
       const res = await api.getMe();
       user.value = res.user;
-    } catch {
-      setAuthToken(null);
-      router.push('/login');
+    } catch (err) {
+      // Only a rejected token (401/403) ends the session. Server/network
+      // failures keep the token so the cached offline session stays usable.
+      if (err?.status === 401 || err?.status === 403) {
+        setAuthToken(null);
+        router.push('/login');
+      }
     }
   }
 };
