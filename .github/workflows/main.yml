@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   docker:
-    runs-on: self-hosted
+    runs-on: [self-hosted, kendana-prod]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,7 +47,7 @@ jobs:
       - name: Pull and recreate app on server
         shell: bash
         run: |
-          cd "$HOME/D/kendana"
+          cd "$HOME/Docker/kendana"
           docker compose pull app
           docker compose up -d app
           docker restart cloudflared
