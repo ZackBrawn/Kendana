@@ -18,23 +18,26 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
+      # The runner host has no Docker daemon: `docker` there is a shim to
+      # Podman, which has no buildx. Build/push via the rootful Podman API
+      # socket instead (socket group `podman`, see /etc/tmpfiles.d/podman-sock.conf).
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          PODMAN_URL: unix:///run/podman/podman.sock
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman --remote --url "$PODMAN_URL" login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/zackbrawn/kendana:latest
+      - name: Build image
+        env:
+          PODMAN_URL: unix:///run/podman/podman.sock
+        run: podman --remote --url "$PODMAN_URL" build -t ghcr.io/zackbrawn/kendana:latest .
+
+      - name: Push image
+        if: github.event_name != 'pull_request'
+        env:
+          PODMAN_URL: unix:///run/podman/podman.sock
+        run: podman --remote --url "$PODMAN_URL" push ghcr.io/zackbrawn/kendana:latest
 
   deploy:
     needs: docker
@@ -46,11 +49,14 @@ jobs:
     steps:
       - name: Pull and recreate app on server
         shell: bash
+        env:
+          # docker-compose shim talks Docker API; point it at the Podman socket.
+          DOCKER_HOST: unix:///run/podman/podman.sock
         run: |
           cd "$HOME/Docker/kendana"
           docker compose pull app
           docker compose up -d app
-          docker restart cloudflared
+          podman --remote --url unix:///run/podman/podman.sock restart cloudflared
           PORT=$(docker compose port app 3000 | sed 's/.*://')
           for i in $(seq 1 30); do
             if curl -sf "http://localhost:${PORT}/" >/dev/null; then
