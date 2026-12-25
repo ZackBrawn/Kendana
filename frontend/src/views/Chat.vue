@@ -177,11 +177,11 @@ onMounted(loadChatData);
 <template>
   <div class="flex flex-col h-screen min-h-0 relative select-none">
     <!-- Header -->
-    <div class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+    <div class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
       <button @click="router.push('/other')" class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
         <PhArrowLeft :size="24" />
       </button>
-      <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">{{ botProfile.name }}</h3>
+      <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">{{ botProfile.name }}</h3>
       <div class="w-12"></div> <!-- Spacer -->
     </div>
 

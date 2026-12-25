@@ -607,28 +607,28 @@ onMounted(loadOptions);
       class="w-full max-w-md bg-white border-x border-slate-200 flex flex-col justify-between h-[100dvh] shadow-2xl relative z-10 overflow-hidden">
 
       <div
-        class="sticky top-5 mb-8 pb-2 z-20 bg-white border-b border-slate-200 px-3.5 pt-1.5 flex items-center justify-between shadow-xs shrink-0 gap-2">
+        class="page-header sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0 gap-2">
 
-        <div class="w-10 h-10 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 flex items-center justify-center shrink-0">
           <PhPencil v-if="editTransaction" :size="24" class="text-accent" />
         </div>
 
         <div class="flex items-center flex-1 py-0.5 min-w-0">
           <div class="flex items-center mx-auto w-full max-w-[320px]">
-            <SketchTabs class="sketch-tabs--compact" icon-only-inactive :model-value="typeId" :tabs="typeTabs"
+            <SketchTabs class="sketch-tabs--compact record-header-tabs" icon-only-inactive :model-value="typeId" :tabs="typeTabs"
               @update:model-value="id => handleTypeChange(id, TYPE_ITEMS.find(item => item.id === id)?.tab)" />
           </div>
         </div>
 
         <button type="button" @click="$emit('close')"
-          class="shrink-0 w-10 h-10 text-accent flex items-center justify-center transition-colors" aria-label="Tutup">
+          class="shrink-0 w-9 h-9 text-accent flex items-center justify-center transition-colors" aria-label="Tutup">
           <component :is="resolveIcon('PhX')" :size="24" />
         </button>
 
       </div>
 
       <div
-        class="flex-1 pt-3 pb-0 px-0 space-y-3.5 overflow-y-auto no-scrollbar flex flex-col justify-between bg-slate-50">
+        class="flex-1 pb-0 px-0 space-y-3.5 overflow-y-auto no-scrollbar flex flex-col justify-between bg-slate-50">
 
         <SketchBox v-if="errorMsg"
           class="p-2.5 bg-rose-50 text-rose-500 text-xs font-semibold shrink-0 mx-4">
@@ -710,9 +710,9 @@ onMounted(loadOptions);
                 <SketchBox v-for="c in filteredCategories" :key="c.id" @click="categoryId = c.id" :class="[
                   'p-2.5 text-center flex flex-col items-center justify-center gap-1 transition-all active:scale-95 min-h-[68px]',
                   categoryId === c.id
-                    ? 'bg-accent-light/90 text-accent ring-2 ring-accent'
+                    ? 'bg-accent-light/90 text-accent'
                     : 'bg-transparent'
-                ]">
+                ]" :style="categoryId === c.id ? { '--r-box-border-color': '#4f46e5' } : null">
                   <span class="text-xl shrink-0 flex items-center justify-center">
                     <component :is="resolveIcon(c.icon)" v-if="resolveIcon(c.icon)" :size="22" />
                     <span v-else aria-hidden="true"></span>
@@ -899,12 +899,12 @@ onMounted(loadOptions);
       <div v-if="showAddCategorySheet"
         class="fixed inset-0 z-[105] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
         <div
-          class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+          class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
           <button @click="showAddCategorySheet = false"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1">
             <PhArrowLeft :size="24" />
           </button>
-          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Kategori</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Kategori</h3>
           <div class="w-12"></div>
         </div>
 
@@ -947,12 +947,12 @@ onMounted(loadOptions);
       <div v-if="showEditCategorySheet"
         class="fixed inset-0 z-[105] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
         <div
-          class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+          class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
           <button @click="showEditCategorySheet = false"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1">
             <PhArrowLeft :size="24" />
           </button>
-          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Ubah Kategori</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Ubah Kategori</h3>
           <button @click="handleDeleteCategory"
             class="text-xs font-extrabold text-rose-500 hover:text-rose-700">Hapus</button>
         </div>

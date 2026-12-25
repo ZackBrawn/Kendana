@@ -458,11 +458,11 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <!-- Header -->
-    <div class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+    <div class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
       <button @click="router.push('/other')" class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
         <PhArrowLeft :size="24" />
       </button>
-      <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Anggaran & Budget</h3>
+      <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Anggaran & Budget</h3>
       <button @click="openCreateModal" class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer">
         <PhPlus :size="22" />
       </button>
@@ -547,11 +547,11 @@ onMounted(async () => {
       <div v-if="showDetailModal" class="fixed inset-0 z-50 bg-transparent flex justify-center" @click.self="showDetailModal = false">
       <div class="w-full max-w-md bg-slate-50 flex flex-col h-full overflow-hidden animate-in slide-in-from-bottom duration-250 ease-out">
         
-        <header class="p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-20">
+        <header class="page-header p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-20">
           <button @click="showDetailModal = false" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer flex items-center">
             <PhArrowLeft :size="20" />
           </button>
-          <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Detail Anggaran</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-800 uppercase tracking-wider">Detail Anggaran</h3>
           <div class="flex items-center gap-1.5">
             <button @click="openEditModal(selectedBudget)" class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer">
               <PhPencil :size="14" />
@@ -687,11 +687,11 @@ onMounted(async () => {
     <Teleport to="body">
       <div v-if="showFormModal" class="fixed inset-0 z-50 bg-slate-50 flex flex-col w-full max-w-md mx-auto animate-in slide-in-from-bottom duration-250 ease-out">
       
-      <header class="p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-20">
+      <header class="page-header p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-20">
         <button @click="showFormModal = false" class="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50">
           <PhX :size="20" />
         </button>
-        <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">
+        <h3 class="page-header-title text-xs font-black text-slate-800 uppercase tracking-wider">
           {{ isEditing ? 'Edit Anggaran' : 'Buat Anggaran Baru' }}
         </h3>
         <SketchButton @click="handleSaveBudget" class="px-3.5 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">
@@ -889,11 +889,11 @@ onMounted(async () => {
 
       <!-- FULL PAGE ICON SELECTOR -->
       <div v-if="showIconPage" class="fixed inset-0 z-[60] bg-slate-50 flex flex-col w-full max-w-md mx-auto animate-in slide-in-from-right duration-200">
-        <header class="p-4 border-b border-slate-100 bg-white flex items-center gap-3 sticky top-0 z-10">
+        <header class="page-header p-4 border-b border-slate-100 bg-white flex items-center gap-3 sticky top-0 z-10">
           <button type="button" @click="showIconPage = false" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600">
             <PhArrowLeft :size="20" />
           </button>
-          <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Ikon Budget</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Ikon Budget</h3>
         </header>
         <div class="p-4 bg-white border-b border-slate-100">
           <div class="relative">
@@ -918,11 +918,11 @@ onMounted(async () => {
 
       <!-- FULL PAGE WALLET SELECTOR -->
       <div v-if="showWalletPage" class="fixed inset-0 z-[60] bg-slate-50 flex flex-col w-full max-w-md mx-auto animate-in slide-in-from-right duration-200">
-        <header class="p-4 border-b border-slate-100 bg-white flex items-center gap-3 sticky top-0 z-10">
+        <header class="page-header p-4 border-b border-slate-100 bg-white flex items-center gap-3 sticky top-0 z-10">
           <button type="button" @click="showWalletPage = false" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600">
             <PhArrowLeft :size="20" />
           </button>
-          <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Dompet</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Dompet</h3>
         </header>
         <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
           <SketchBox v-for="w in liquidWallets" :key="w.id" @click="walletId = w.id; showWalletPage = false"
@@ -948,12 +948,12 @@ onMounted(async () => {
 
       <!-- FULL PAGE CATEGORY SELECTOR -->
       <div v-if="showCategoryPage" class="fixed inset-0 z-[60] bg-slate-50 flex flex-col w-full max-w-md mx-auto animate-in slide-in-from-right duration-200">
-        <header class="p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-10">
+        <header class="page-header p-4 border-b border-slate-100 bg-white flex items-center justify-between sticky top-0 z-10">
           <div class="flex items-center gap-3">
             <button type="button" @click="showCategoryPage = false" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600">
               <PhArrowLeft :size="20" />
             </button>
-            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Kategori</h3>
+            <h3 class="page-header-title text-xs font-black text-slate-800 uppercase tracking-wider">Pilih Kategori</h3>
           </div>
           <SketchButton type="button" @click="showCategoryPage = false"
             class="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">

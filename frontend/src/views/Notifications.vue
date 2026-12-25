@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { useRouter } from 'vue-router';
 import { PhArrowLeft, PhBell, PhEnvelope, PhGlobe, PhCaretRight, PhCalendarDots, PhPlus, PhPencil, PhTrash, PhPaperPlane, PhTimer, PhX } from '../utils/icons';
 import { api, showToast } from '../api';
 import Calendar from '../components/Calendar.vue';
@@ -11,7 +10,7 @@ import SketchSelect from '../components/SketchSelect.vue';
 import SketchSwitch from '../components/SketchSwitch.vue';
 import SketchBox from '../components/SketchBox.vue';
 
-const router = useRouter();
+const emit = defineEmits(['close']);
 const loading = ref(true);
 const saving = ref(false);
 const showPreferences = ref(false);
@@ -107,7 +106,7 @@ const sendNotificationNow = async (notification) => {
       icon: '/icon.svg',
       badge: '/icon.svg',
       tag: `kendana-custom-${notification.id}-test`,
-      data: { url: '/other/notifikasi', customId: notification.id, test: true }
+      data: { url: '/other#notifications', customId: notification.id, test: true }
     };
 
     await registration.showNotification(notification.title.trim(), notificationOptions);
@@ -560,7 +559,7 @@ const handleBack = () => {
     closeEditForm();
     return;
   }
-  router.push('/other');
+  emit('close');
 };
 
 onMounted(async () => {
@@ -572,25 +571,28 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="relative flex items-center justify-center">
+  <div class="flex flex-col h-screen min-h-0 relative select-none">
+    <div
+      class="page-header sticky top-0 z-50 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-xs shrink-0">
       <button
         @click="handleBack"
-        class="absolute left-0 p-1 rounded-full text-accent cursor-pointer"
+        class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer"
         aria-label="Kembali ke halaman lainnya"
       >
         <PhArrowLeft :size="24" />
       </button>
-      <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+      <h3 class="page-header-title text-sm font-black text-slate-900 tracking-wide">
         {{ showPreferences ? 'Preferensi Notifikasi' : 'Notifikasi' }}
-      </h2>
+      </h3>
       <button
         v-if="showCustomList"
         @click="openAddNotification"
-        class="absolute right-0 p-1 text-accent cursor-pointer"
+        class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer"
+        aria-label="Tambah notifikasi"
       >
         <PhPlus :size="24" />
       </button>
+      <span v-else class="w-10 h-10"></span>
     </div>
 
     <SketchBox v-if="loading" class="bg-white p-6 text-center text-xs text-slate-400 font-semibold">

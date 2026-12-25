@@ -371,12 +371,12 @@ const formatDate = (dateStr) => {
       class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
       <!-- Header -->
       <div
-        class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+        class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
         <button @click="currentTab ? router.back() : emit('close')"
           class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
           <PhArrowLeft :size="24" />
         </button>
-        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">
+        <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">
           {{ currentTab ? subPanelTitle : 'Pengaturan' }}
         </h3>
         <div class="w-12"></div> <!-- Spacer -->

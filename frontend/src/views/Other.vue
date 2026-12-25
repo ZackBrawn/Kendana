@@ -5,6 +5,8 @@ import { PhTag, PhGear, PhInfo, PhPiggyBank, PhChatCircleDots, PhBell, PhMoney }
 import Categories from '../components/Categories.vue';
 import Settings from '../components/Settings.vue';
 import About from '../components/About.vue';
+import DailyBudget from './DailyBudget.vue';
+import Notifications from './Notifications.vue';
 import SketchCard from '../components/SketchCard.vue';
 
 const route = useRoute();
@@ -13,12 +15,16 @@ const router = useRouter();
 const showCategories = ref(false);
 const showSettings = ref(false);
 const showAbout = ref(false);
+const showDailyBudget = ref(false);
+const showNotifications = ref(false);
 
 // pantau hash url untuk membuka modal yang sesuai
 watch(() => route.hash, (newHash) => {
   showCategories.value = newHash.startsWith('#categories');
   showSettings.value = newHash.startsWith('#settings');
   showAbout.value = newHash.startsWith('#about');
+  showDailyBudget.value = newHash.startsWith('#daily-budget');
+  showNotifications.value = newHash.startsWith('#notifications');
 }, { immediate: true });
 
 // buka modal dengan menambahkan hash pada url
@@ -39,7 +45,7 @@ const closeModal = (hashName) => {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex flex-col h-screen min-h-0 relative select-none">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Lainnya</h2>
     </div>
@@ -96,31 +102,38 @@ const closeModal = (hashName) => {
       </router-link>
 
       <!-- Menu Item: Daily Recommendation -->
-      <router-link to="/other/rekomendasi-harian">
-        <SketchCard
-          class="bg-white p-4 hover:bg-slate-50 active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-center text-center cursor-pointer gap-2 aspect-square">
-          <div class="w-12 h-12 flex items-center justify-center text-accent shrink-0 shadow-3xs">
-            <PhMoney :size="40" />
-          </div>
-          <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Rekomendasi Harian</span>
-        </SketchCard>
-      </router-link>
+      <SketchCard @click="openModal('daily-budget')"
+        class="bg-white p-4 hover:bg-slate-50 active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-center text-center cursor-pointer gap-2 aspect-square">
+        <div class="w-12 h-12 flex items-center justify-center text-accent shrink-0 shadow-3xs">
+          <PhMoney :size="40" />
+        </div>
+        <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Rekomendasi Harian</span>
+      </SketchCard>
 
       <!-- Menu Item: Notifications -->
-      <router-link to="/other/notifikasi">
-        <SketchCard
-          class="bg-white p-4 hover:bg-slate-50 active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-center text-center cursor-pointer gap-2 aspect-square">
-          <div class="w-12 h-12 flex items-center justify-center text-accent shrink-0 shadow-3xs">
-            <PhBell :size="40" />
-          </div>
-          <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Notifikasi</span>
-        </SketchCard>
-      </router-link>
+      <SketchCard @click="openModal('notifications')"
+        class="bg-white p-4 hover:bg-slate-50 active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-center text-center cursor-pointer gap-2 aspect-square">
+        <div class="w-12 h-12 flex items-center justify-center text-accent shrink-0 shadow-3xs">
+          <PhBell :size="40" />
+        </div>
+        <span class="text-[10px] font-black text-slate-800 uppercase tracking-wider leading-tight">Notifikasi</span>
+      </SketchCard>
     </div>
 
     <!-- Modals / Sheets -->
     <Categories :show="showCategories" @close="closeModal('categories')" />
     <Settings :show="showSettings" @close="closeModal('settings')" />
     <About :show="showAbout" @close="closeModal('about')" />
+
+    <Teleport to="body">
+      <div v-if="showDailyBudget"
+        class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
+        <DailyBudget @close="closeModal('daily-budget')" />
+      </div>
+      <div v-if="showNotifications"
+        class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
+        <Notifications @close="closeModal('notifications')" />
+      </div>
+    </Teleport>
   </div>
 </template>

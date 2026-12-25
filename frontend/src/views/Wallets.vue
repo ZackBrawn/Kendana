@@ -528,12 +528,12 @@ onUnmounted(() => {
       <div v-if="showAddModal"
         class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
         <div
-          class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+          class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
           <button @click="showAddModal = false"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
             <PhArrowLeft :size="24"/>
           </button>
-          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Dompet</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Dompet</h3>
           <div class="w-12"></div>
         </div>
 
@@ -580,12 +580,12 @@ onUnmounted(() => {
       <div v-if="showDetailModal && selectedWallet"
         class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
         <div
-          class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+          class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
           <button @click="showDetailModal = false; selectedWallet = null"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
             <PhArrowLeft :size="24"/>
           </button>
-          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Detail Dompet</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Detail Dompet</h3>
           <button @click="openEditWallet(selectedWallet)"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer"
             title="Edit Dompet">
@@ -749,12 +749,12 @@ onUnmounted(() => {
       <div v-if="showEditWalletSheet"
         class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
         <div
-          class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+          class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
           <button @click="showEditWalletSheet = false"
             class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
             <PhArrowLeft :size="24"/>
           </button>
-          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Ubah Dompet</h3>
+          <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Ubah Dompet</h3>
           <button @click="handleDeleteWallet"
             class="text-xs font-extrabold text-rose-500 hover:text-rose-700 cursor-pointer">Hapus</button>
         </div>

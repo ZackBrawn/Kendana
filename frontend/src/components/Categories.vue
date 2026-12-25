@@ -308,11 +308,11 @@ onMounted(loadCategories);
       class="fixed inset-0 z-[45] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
       <!-- Header -->
       <div
-        class="sticky top-0 z-50 bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-between shadow-xs shrink-0">
+        class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-between shadow-xs shrink-0">
         <button @click="$emit('close')" class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer">
           <PhArrowLeft :size="24" />
         </button>
-        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Kategori</h3>
+        <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Kategori</h3>
         <button @click="openAddCategory" class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer">
           <PhPlus :size="22" />
         </button>
@@ -348,14 +348,14 @@ onMounted(loadCategories);
           <div v-if="showHistory" class="fixed inset-0 z-[45] flex justify-center animate-in fade-in duration-200" @click.self="closeHistory">
             <div class="w-full max-w-md bg-slate-50 flex flex-col h-[100dvh] shadow-2xl relative animate-in slide-in-from-bottom duration-250 overflow-hidden">
 
-              <div class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
+              <div class="page-header sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
                 <div class="flex items-center gap-2.5">
                   <span class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shadow-2xs">
                     <component :is="resolveIcon(selectedCategory.icon)" v-if="resolveIcon(selectedCategory.icon)" :size="18" class="text-slate-700" />
                     <span v-else aria-hidden="true"></span>
                   </span>
                   <div>
-                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider truncate max-w-[180px]">{{ selectedCategory.category_name }}</h4>
+                    <h4 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider truncate max-w-[180px]">{{ selectedCategory.category_name }}</h4>
                     <p class="text-[10px] text-slate-455 font-bold mt-0.5">Riwayat Lengkap</p>
                   </div>
                 </div>
@@ -442,12 +442,12 @@ onMounted(loadCategories);
         <div v-if="showAddCategory"
           class="fixed inset-0 z-[105] bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
           <div
-            class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
+            class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
             <button @click="showAddCategory = false"
               class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
               <PhArrowLeft :size="24" />
             </button>
-            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Kategori</h3>
+            <h3 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider">Tambah Kategori</h3>
             <div class="w-12"></div>
           </div>
 

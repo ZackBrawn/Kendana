@@ -14,7 +14,7 @@ import { startSyncListener } from './utils/syncService';
 import { PhPlus, PhHouse, PhCardholder, PhChartPieSlice, PhFaders, PhSignOut, PhCheck, PhX, PhWarning, PhMagnifyingGlass, PhArrowLeft, PhCaretRight, PhCaretDown, PhWifiSlash, PhArrowsClockwise } from "./utils/icons";
 
 
-const hideChromeRoutes = ['Auth', 'Chat', 'Budgets', 'Notifications'];
+const hideChromeRoutes = ['Auth', 'Chat', 'Budgets'];
 const showChrome = computed(() => !hideChromeRoutes.includes(route.name));
 
 const router = useRouter();
@@ -310,14 +310,14 @@ onUnmounted(() => {
       :class="showChrome ? 'pb-24' : ''">
 
       <header v-if="showChrome"
-        class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
+        class="page-header sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
         <div class="flex items-center gap-2.5">
           <div
             class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white font-extrabold text-base shadow-sm">
             F
           </div>
           <div>
-            <h1 class="text-sm font-extrabold text-slate-900 tracking-tight leading-tight">Kendana</h1>
+            <h1 class="page-header-title text-sm font-extrabold text-slate-900 tracking-tight leading-tight">Kendana</h1>
             <p class="text-[10px] text-accent font-bold uppercase tracking-wider">Kendalikan Dana Anda</p>
           </div>
         </div>
@@ -391,7 +391,7 @@ onUnmounted(() => {
           class="fixed inset-0 z-40 bg-slate-50 flex flex-col w-full max-w-md mx-auto shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-250">
 
           <!-- header -->
-          <div class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3 shadow-xs shrink-0">
+          <div class="page-header sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3 shadow-xs shrink-0">
             <button @click="closeSearchModal"
               class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
               <PhArrowLeft :size="24" />

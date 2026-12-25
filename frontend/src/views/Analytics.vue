@@ -329,7 +329,7 @@ const updateChart = () => {
 
               if (showTitle) {
                 titleLines.forEach(title => {
-                  innerHtml += `<div style="font-family: Inter, sans-serif; font-size:12px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${title}</div>`;
+                  innerHtml += `<div style="font-family: Inter, sans-serif; font-size:14px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${title}</div>`;
                 });
               }
 
@@ -340,7 +340,7 @@ const updateChart = () => {
                 style += ' border-width: 1px;';
                 style += ' display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;';
                 const span = `<span style="${style}"></span>`;
-                innerHtml += `<div style="font-family: Inter, sans-serif; font-size:12px; font-weight: 600; color: #475569; display: flex; align-items: center;">${span}${Array.isArray(body) ? body.join(' ') : body}</div>`;
+                innerHtml += `<div style="font-family: Inter, sans-serif; font-size:14px; font-weight: 600; color: #475569; display: flex; align-items: center;">${span}${Array.isArray(body) ? body.join(' ') : body}</div>`;
               });
 
               tooltipEl.innerHTML = innerHtml;
@@ -631,7 +631,7 @@ const updateBarChart = () => {
 
               if (showTitle) {
                 titleLines.forEach(title => {
-                  innerHtml += `<div style="font-family: Inter, sans-serif; font-size:12px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${title}</div>`;
+                  innerHtml += `<div style="font-family: Inter, sans-serif; font-size:14px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${title}</div>`;
                 });
               }
 
@@ -642,7 +642,7 @@ const updateBarChart = () => {
                 style += ' border-width: 1px;';
                 style += ' display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;';
                 const span = `<span style="${style}"></span>`;
-                innerHtml += `<div style="font-family: Inter, sans-serif; font-size:12px; font-weight: 600; color: #475569; display: flex; align-items: center;">${span}${Array.isArray(body) ? body.join(' ') : body}</div>`;
+                innerHtml += `<div style="font-family: Inter, sans-serif; font-size:14px; font-weight: 600; color: #475569; display: flex; align-items: center;">${span}${Array.isArray(body) ? body.join(' ') : body}</div>`;
               });
 
               tooltipEl.innerHTML = innerHtml;
@@ -944,7 +944,7 @@ onUnmounted(() => {
           class="w-full max-w-md bg-slate-50 flex flex-col h-[100dvh] shadow-2xl relative animate-in slide-in-from-bottom duration-250 overflow-hidden">
 
           <div
-            class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
+            class="page-header sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
             <div class="flex items-center gap-2.5">
               <span
                 class="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shadow-2xs">
@@ -953,7 +953,7 @@ onUnmounted(() => {
                 <span v-else aria-hidden="true"></span>
               </span>
               <div>
-                <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider truncate max-w-[180px]">{{
+                <h4 class="page-header-title text-xs font-black text-slate-900 uppercase tracking-wider truncate max-w-[180px]">{{
                   selectedItemHistory.name }}</h4>
                 <p class="text-[10px] text-slate-455 font-bold mt-0.5">Riwayat Lengkap</p>
               </div>

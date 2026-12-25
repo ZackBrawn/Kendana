@@ -1,14 +1,12 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { api, showToast } from '../api';
 import { PhArrowLeft, PhCheck, PhMoney, PhShoppingCart, PhCalendarBlank, PhInfo } from '../utils/icons';
-import { formatRp, formatThousandNumber, parseNumberInput, getIncomePeriods, sumShoppingInPeriod, calculateDailyRecommendation } from '../utils/helpers';
+import { formatRp, formatThousandNumber, parseNumberInput, getIncomePeriods, sumIncomeInPeriod, sumExpensesInPeriod, sumShoppingInPeriod, calculateDailyRecommendation } from '../utils/helpers';
 import SketchCard from '../components/SketchCard.vue';
 import SketchBox from '../components/SketchBox.vue';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
-
-const router = useRouter();
+const emit = defineEmits(['close']);
 const loading = ref(true);
 const transactions = ref([]);
 const categories = ref([]);
@@ -241,20 +239,31 @@ const loadData = async () => {
 const buildPeriodRow = (period) => {
   const isCurrent = period.key === currentPeriodKey.value;
   const recorded = sumShoppingInPeriod(transactions.value, selectedCategoryIds.value, period.startDate, period.endDate);
+  const recordedIncome = sumIncomeInPeriod(transactions.value, period.startDate, period.endDate);
+  const recordedExpenses = sumExpensesInPeriod(transactions.value, period.startDate, period.endDate);
+  const otherExpenses = Math.max(0, recordedExpenses.total - recorded.total);
+  const periodIncome = recordedIncome.count ? recordedIncome.total : incomeAmount.value;
   const manualShopping = manualShoppingByPeriod.value[period.key];
   const useManualShopping = isCurrent && calcMode.value === 'shopping' && manualShopping != null;
   const effectiveTotal = useManualShopping ? manualShopping : recorded.total;
+  const totalExpenses = useManualShopping
+    ? effectiveTotal + otherExpenses.total
+    : recordedExpenses.total;
   const remainderActive = isCurrent && calcMode.value === 'remainder' && manualRemainderByPeriod.value[period.key] != null;
+  const periodLength = period.endDay - period.startDay + 1;
+  const daysRemaining = isCurrent ? period.endDay - now.getDate() + 1 : periodLength;
   const rec = calculateDailyRecommendation({
-    incomeAmount: incomeAmount.value,
-    periodDays: incomePeriodDays.value,
-    shoppingTotal: effectiveTotal,
+    incomeAmount: periodIncome,
+    periodDays: periodLength,
+    expenseTotal: totalExpenses,
+    remainingDays: daysRemaining,
     remainderOverride: remainderActive ? manualRemainderByPeriod.value[period.key] : undefined
   });
   return {
     ...period, ...rec, isCurrent,
     isFuture: period.startDay > now.getDate(),
-    recordedTotal: recorded.total, recordedDays: recorded.days, effectiveTotal,
+    periodLength, recordedIncome: recordedIncome.total, incomeSource: recordedIncome.count ? 'transaksi' : 'estimasi',
+    recordedTotal: recorded.total, recordedDays: recorded.days, effectiveTotal, totalExpenses,
     shoppingSource: useManualShopping ? 'manual' : 'transaksi',
     hasManualRemainder: remainderActive,
     rangeLabel: `${period.startDay}–${period.endDay} ${monthName(now.getFullYear(), now.getMonth())}`
@@ -270,18 +279,19 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex flex-col h-screen min-h-0">
     <div
-      class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs shrink-0">
-      <button @click="router.push('/other')"
-        class="p-1 rounded-full text-accent text-xs font-bold flex items-center gap-1 cursor-pointer">
+      class="page-header sticky top-0 z-50 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-xs shrink-0">
+      <button @click="emit('close')"
+        class="w-10 h-10 flex items-center justify-center text-accent transition-colors cursor-pointer"
+        aria-label="Kembali ke halaman lainnya">
         <PhArrowLeft :size="24" />
       </button>
-      <h3 class="text-sm font-black text-slate-900 tracking-wide">Rekomendasi Harian</h3>
-      <span class="w-10"></span>
+      <h3 class="page-header-title text-sm font-black text-slate-900 tracking-wide">Rekomendasi Harian</h3>
+      <span class="w-10 h-10"></span>
     </div>
 
-    <div class="px-4 space-y-4 pb-6">
+    <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-6">
       <div v-if="loading" class="animate-pulse space-y-3">
         <SketchBox class="h-36 bg-white"></SketchBox>
         <SketchBox class="h-40 bg-white"></SketchBox>
@@ -300,8 +310,7 @@ onMounted(loadData);
           </p>
 
           <SketchBox v-if="currentRow.isOver" class="bg-rose-50 p-3.5 text-[12px] text-rose-600 font-bold leading-snug">
-            Belanja di periode ini sudah lebih besar dari pemasukan periode ini (lebih {{
-              formatRp(Math.abs(currentRow.remainder)) }}).
+            Sisa anggaran periode ini minus {{ formatRp(Math.abs(currentRow.remainder)) }}.
             Anggaran harian Rp 0 sampai pemasukan berikutnya masuk.
           </SketchBox>
           <template v-else>
@@ -313,19 +322,21 @@ onMounted(loadData);
             </div>
             <p class="text-[12px] text-slate-600 leading-relaxed">
               <template v-if="currentRow.hasManualRemainder">Sisa yang kamu isi <b class="text-slate-800">{{
-                formatRp(currentRow.remainder) }}</b> ÷ {{ incomePeriodDays }} hari.</template>
-              <template v-else>{{ formatRp(currentRow.periodIncome) }} masuk − {{ formatRp(currentRow.effectiveTotal) }}
-                belanja = sisa <b class="text-slate-800">{{ formatRp(currentRow.remainder) }}</b>, ÷ {{ incomePeriodDays
-                }} hari.</template>
+                formatRp(currentRow.remainder) }}</b> dibagi {{ currentRow.daysRemaining }} hari tersisa.</template>
+              <template v-else>{{ currentRow.incomeSource === 'transaksi' ? 'Pemasukan tercatat' : 'Estimasi pemasukan' }}
+                {{ formatRp(currentRow.periodIncome) }} − pengeluaran {{ formatRp(currentRow.totalExpenses) }} = sisa
+                <b class="text-slate-800">{{ formatRp(currentRow.remainder) }}</b>, dibagi {{ currentRow.daysRemaining
+                }} hari tersisa.</template>
             </p>
             <p v-if="currentRow.shoppingSource !== 'manual' && currentRow.recordedDays.length"
               class="text-[11px] text-slate-400 leading-snug">
               Belanja periode ini tercatat tgl {{ currentRow.recordedDays.join(', ') }}.
             </p>
-            <p v-else-if="!currentRow.hasManualRemainder && currentRow.effectiveTotal === 0"
+            <p v-else-if="!currentRow.hasManualRemainder && currentRow.totalExpenses === 0"
               class="text-[11px] text-slate-400 leading-snug flex gap-1.5">
               <PhInfo :size="13" class="shrink-0 mt-px" />
-              <span>Belum ada belanja di periode ini, jadi jatah hariannya masih penuh.</span>
+              <span>Belum ada pengeluaran tercatat. {{ currentRow.incomeSource === 'transaksi' ? 'Pemasukan tercatat' : 'Estimasi pemasukan' }}
+                {{ formatRp(currentRow.periodIncome) }} dibagi {{ currentRow.daysRemaining }} hari tersisa.</span>
             </p>
           </template>
         </SketchCard>
@@ -343,11 +354,14 @@ onMounted(loadData);
                     sekarang</span>
                 </p>
                 <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                  <template v-if="row.effectiveTotal > 0">Belanja {{ formatRp(row.effectiveTotal) }}<template
-                      v-if="row.shoppingSource !== 'manual' && row.recordedDays.length"> • tgl {{
-                        row.recordedDays.join(', ') }}</template><template v-if="row.shoppingSource === 'manual'">
-                      (manual)</template></template>
-                  <template v-else>Belanja Rp 0</template>
+                  <template v-if="row.hasManualRemainder">Sisa manual {{ formatRp(row.remainder) }}</template>
+                  <template v-else>
+                    {{ row.incomeSource === 'transaksi' ? 'Pemasukan tercatat' : 'Estimasi pemasukan' }}
+                    {{ formatRp(row.periodIncome) }} • pengeluaran {{ formatRp(row.totalExpenses) }}
+                    <template v-if="row.effectiveTotal > 0"> • belanja bulanan {{ formatRp(row.effectiveTotal) }}</template>
+                    <template v-if="row.shoppingSource === 'manual'"> (manual)</template>
+                    <template v-else-if="row.recordedDays.length"> • tgl {{ row.recordedDays.join(', ') }}</template>
+                  </template>
                   <span v-if="row.isOver" class="text-rose-500 font-bold"> • lebih dari pemasukan</span>
                 </p>
               </div>
@@ -358,9 +372,8 @@ onMounted(loadData);
               </p>
             </div>
             <p class="text-[11px] text-slate-400 leading-snug border-t border-slate-100 py-3">
-              Tiap periode mulai segar: masuk {{ formatRp(incomeAmount) }}, dikurangi belanja periode itu, sisanya
-              dibagi {{
-              incomePeriodDays }} hari.
+              Pemasukan yang tercatat dipakai sesuai jumlah tiap periode. Jika belum dicatat, rekomendasi memakai
+              estimasi {{ formatRp(incomeAmount) }}; semua pengeluaran periode itu mengurangi sisa anggaran.
             </p>
           </SketchCard>
         </div>
@@ -409,10 +422,10 @@ onMounted(loadData);
             <p class="text-[11px] text-slate-400 leading-snug">Preset hanya muncul di mode tempat ia disimpan. Preset belanja manual ikut menyimpan nilai belanja manualnya, preset sisa manual ikut menyimpan nilai sisanya.</p>
           </div>
 
-          <!-- Pemasukan: dipakai mode otomatis & belanja manual -->
+          <!-- Pemasukan: transaksi tercatat per periode dipakai otomatis; angka ini menjadi estimasi bila belum ada. -->
           <div v-if="calcMode !== 'remainder'" class="space-y-2">
             <label class="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
-              <PhMoney :size="15" class="text-accent shrink-0" /> Pemasukan tiap periode
+              <PhMoney :size="15" class="text-accent shrink-0" /> Estimasi pemasukan per periode
             </label>
             <div class="flex items-center gap-2">
               <span class="text-[12px] text-slate-400 shrink-0">Rp</span>
@@ -430,17 +443,16 @@ onMounted(loadData);
                 {{ days }} hari
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 leading-snug">Contoh: 400.000 tiap 10 hari. Periode berjalan mulai tgl
-              1, 11,
-              21, dst.</p>
+            <p class="text-[11px] text-slate-400 leading-snug">Contoh: pemasukan setiap 10 hari membentuk sekitar 3 periode
+              per bulan (tgl 1–10, 11–20, 21–akhir bulan). Jika transaksi pemasukan dicatat, jumlah aktual tiap periode
+              akan digunakan otomatis.</p>
           </div>
 
           <!-- Mode otomatis: belanja dari transaksi pada periode ini -->
           <div v-if="calcMode === 'auto'" class="space-y-2">
             <p class="text-[12px] font-bold text-slate-700">Belanja periode ini dihitung dari transaksi</p>
-            <p class="text-[11px] text-slate-400 leading-snug">Kategori berikut dijumlahkan sebagai belanja (paket
-              internet,
-              kebutuhan dapur, dll.). Tercatat di periode ini: <b class="text-slate-500">{{
+            <p class="text-[11px] text-slate-400 leading-snug">Kategori terpilih dianggap sebagai belanja bulanan. Pengeluaran
+              kategori lain yang sudah dicatat juga mengurangi sisa anggaran. Belanja terpilih di periode ini: <b class="text-slate-500">{{
                 formatRp(currentRow?.recordedTotal
                 || 0) }}</b>.<template v-if="currentRow?.recordedDays.length"> Tgl {{ currentRow.recordedDays.join(', ')
                 }}.</template></p>
@@ -468,7 +480,7 @@ onMounted(loadData);
             <p class="text-[11px] text-slate-400 leading-snug">
               Terisi otomatis dari belanja periode lalu — ubah bila berbeda. Dari transaksi periode ini tercatat <b
                 class="text-slate-500">{{ formatRp(currentRow?.recordedTotal || 0) }}</b>; angka di isian ini yang
-              dipakai.
+              dipakai untuk belanja bulanan, pengeluaran kategori lain yang tercatat tetap dihitung.
             </p>
           </div>
 
@@ -480,9 +492,9 @@ onMounted(loadData);
             <input v-model="manualRemainderDisplay" type="text" inputmode="numeric" placeholder="0"
               class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 text-right focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent" />
             <p class="text-[11px] text-slate-400 leading-snug">
-              Uang yang masih ada untuk periode ini. Anggaran harian = angka ini ÷ {{ incomePeriodDays }} hari.
-              Pemasukan dan
-              belanja tidak dipakai di mode ini.
+              Uang yang masih ada untuk periode ini. Anggaran harian = angka ini ÷
+              {{ currentRow?.daysRemaining || incomePeriodDays }} hari tersisa. Transaksi pemasukan dan pengeluaran tidak
+              dihitung lagi di mode ini.
             </p>
           </div>
 
