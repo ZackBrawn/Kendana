@@ -31,7 +31,10 @@ jobs:
       - name: Build image
         env:
           PODMAN_URL: unix:///run/podman/podman.sock
-        run: podman --remote --url "$PODMAN_URL" build -t ghcr.io/zackbrawn/kendana:latest .
+        # --isolation=chroot --network=host: plain OCI isolation hangs at
+        # `crun create` on this nested-Podman host (verified on the server);
+        # chroot steps share the host network, which apt/npm need.
+        run: podman --remote --url "$PODMAN_URL" build --isolation=chroot --network=host -t ghcr.io/zackbrawn/kendana:latest .
 
       - name: Push image
         if: github.event_name != 'pull_request'
