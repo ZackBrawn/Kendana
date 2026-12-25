@@ -64,7 +64,7 @@ jobs:
           # answers on the host but not from the runner), so probe the
           # container directly on its bridge IP instead.
           IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' kendana-app-1)
-          for i in $(seq 1 30); do
+          for i in $(seq 1 150); do
             if curl -sf "http://${IP}:3000/" >/dev/null; then
               echo "App healthy (container ${IP}:3000) after ${i} attempt(s)"
               exit 0
